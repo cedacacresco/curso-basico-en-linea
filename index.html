@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Curso Básico de Cooperativismo - ACACRESCO de R.L.</title>
+    <style>
+        :root {
+            --azul: #004a99;
+            --amarillo: #ffcc00;
+            --gris: #f4f4f4;
+            --blanco: #ffffff;
+            --exito: #28a745;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--gris);
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            user-select: none;
+        }
+
+        .container {
+            background-color: var(--blanco);
+            width: 100%;
+            max-width: 600px;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+            border-top: 8px solid var(--azul);
+        }
+
+        .logo {
+            max-width: 180px;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        h1 { color: var(--azul); font-size: 1.3rem; margin-bottom: 20px; }
+        h2 { color: var(--azul); font-size: 1.1rem; margin-bottom: 15px; }
+
+        .btn {
+            background-color: var(--azul);
+            color: white;
+            padding: 15px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.3s;
+        }
+
+        .btn:hover { background-color: #003366; }
+
+        /* Reproductor */
+        #video-wrapper { display: none; margin-top: 15px; background: #000; border-radius: 10px; overflow: hidden; }
+        video { width: 100%; display: block; }
+        .controls-bar { background: #222; padding: 12px; display: flex; gap: 10px; }
+        .control-btn { flex: 1; padding: 10px; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; }
+        .btn-rewind { background: #555; color: white; }
+        .btn-play { background: var(--amarillo); color: #333; }
+
+        /* Formulario */
+        #final-screen { display: none; text-align: left; animation: fadeIn 0.8s ease; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #555; font-size: 14px; }
+        input { 
+            width: 100%; 
+            padding: 12px; 
+            border: 1px solid #ddd; 
+            border-radius: 6px; 
+            box-sizing: border-box; 
+            font-size: 16px;
+        }
+
+        /* Mensaje de Éxito */
+        #success-screen { display: none; animation: fadeIn 0.8s ease; }
+        .msg-box { background: #e8f5e9; border: 1px solid var(--exito); padding: 20px; border-radius: 10px; color: #1b5e20; line-height: 1.6; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <img src="Curso Básico de Ingreso.jpg" alt="Logo ACACRESCO" class="logo">
+
+        <!-- 1. Pantalla de Inicio -->
+        <div id="start-screen">
+            <h1>Bienvenidos al curso básico de Cooperativismo de ACACRESCO de R.L.</h1>
+            <button class="btn" onclick="startCourse()">INICIAR CURSO</button>
+        </div>
+
+        <!-- 2. Reproductor -->
+        <div id="video-wrapper">
+            <video id="mainVideo" playsinline>
+                <source src="cursobasicofinal.mp4" type="video/mp4">
+            </video>
+            <div class="controls-bar">
+                <button class="control-btn btn-rewind" onclick="rewind()">⟲ -10 seg</button>
+                <button class="control-btn btn-play" id="playBtn" onclick="togglePlay()">PAUSAR</button>
+            </div>
+        </div>
+
+        <!-- 3. Formulario Final -->
+        <div id="final-screen">
+            <h2>Envía la siguiente información para poderte contactar</h2>
+            <form id="contactForm">
+                <!-- Configuración FormSubmit -->
+                <input type="hidden" name="_captcha" value="false">
+                <input type="hidden" name="_subject" value="Nuevo Graduado del Curso Básico">
+
+                <div class="form-group">
+                    <label>Nombre Completo</label>
+                    <input type="text" name="Nombre Completo" required>
+                </div>
+                <div class="form-group">
+                    <label>Número de teléfono</label>
+                    <input type="tel" name="Telefono" required>
+                </div>
+                <div class="form-group">
+                    <label>Departamento</label>
+                    <input type="text" name="Departamento" required>
+                </div>
+                <div class="form-group">
+                    <label>Municipio</label>
+                    <input type="text" name="Municipio" required>
+                </div>
+                <div class="form-group">
+                    <label>Distrito</label>
+                    <input type="text" name="Distrito" required>
+                </div>
+                
+                <button type="submit" class="btn" id="submitBtn">ENVIAR DATOS</button>
+            </form>
+        </div>
+
+        <!-- 4. Mensaje de Éxito -->
+        <div id="success-screen">
+            <div class="msg-box">
+                ¡Muchas gracias! Uno de nuestros colaboradores se contactará contigo para agendar una cita y que puedas culminar tu solicitud de ingreso en las instalaciones de la Cooperativa.
+            </div>
+            <br>
+            <button class="btn" onclick="location.reload()">FINALIZAR Y SALIR</button>
+        </div>
+    </div>
+
+    <script>
+        const video = document.getElementById('mainVideo');
+        const playBtn = document.getElementById('playBtn');
+        const contactForm = document.getElementById('contactForm');
+        let maxTimeReached = 0;
+
+        function startCourse() {
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('video-wrapper').style.display = 'block';
+            video.play();
+        }
+
+        function togglePlay() {
+            if (video.paused) { video.play(); playBtn.innerText = "PAUSAR"; }
+            else { video.pause(); playBtn.innerText = "REANUDAR"; }
+        }
+
+        function rewind() { video.currentTime = Math.max(0, video.currentTime - 10); }
+
+        // --- SEGURIDAD: Bloqueo de adelantar ---
+        video.ontimeupdate = () => { if (!video.seeking && video.currentTime > maxTimeReached) maxTimeReached = video.currentTime; };
+        video.onseeking = () => { if (video.currentTime > maxTimeReached) video.currentTime = maxTimeReached; };
+
+        // --- AL TERMINAR EL VIDEO ---
+        video.onended = () => {
+            document.getElementById('video-wrapper').style.display = 'none';
+            document.getElementById('final-screen').style.display = 'block';
+        };
+
+        // --- ENVÍO DEL FORMULARIO (AJAX) ---
+        contactForm.onsubmit = async (e) => {
+            e.preventDefault();
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.innerText = "Enviando...";
+            submitBtn.disabled = true;
+
+            const formData = new FormData(contactForm);
+
+            try {
+                const response = await fetch("https://formspree.io/f/xykblooa", {
+                    method: "POST",
+                    body: formData,
+                    headers: { 'Accept': 'application/json' }
+                });
+
+                if (response.ok) {
+                    document.getElementById('final-screen').style.display = 'none';
+                    document.getElementById('success-screen').style.display = 'block';
+                } else {
+                    alert("Hubo un error al enviar. Por favor intenta de nuevo.");
+                    submitBtn.disabled = false;
+                    submitBtn.innerText = "ENVIAR DATOS";
+                }
+            } catch (error) {
+                alert("Error de conexión. Verifica tu internet.");
+                submitBtn.disabled = false;
+            }
+        };
+
+        // Bloqueo de recarga
+        window.onbeforeunload = function() {
+            if (document.getElementById('success-screen').style.display === 'none' && 
+                document.getElementById('start-screen').style.display === 'none') {
+                return "Debes terminar el video para registrarte.";
+            }
+        };
+    </script>
+</body>
+</html>
